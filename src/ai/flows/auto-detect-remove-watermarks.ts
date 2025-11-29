@@ -29,7 +29,13 @@ export type AutoDetectAndRemoveWatermarksOutput = z.infer<typeof AutoDetectAndRe
 export async function autoDetectAndRemoveWatermarks(
   input: AutoDetectAndRemoveWatermarksInput
 ): Promise<AutoDetectAndRemoveWatermarksOutput> {
-  return autoDetectAndRemoveWatermarksFlow(input);
+  try {
+    return await autoDetectAndRemoveWatermarksFlow(input);
+  } catch (error: any) {
+    console.error('Error in autoDetectAndRemoveWatermarks flow:', error);
+    // Re-throw the error with a more descriptive message
+    throw new Error(`Failed in auto-detect flow: ${error.message || 'An unknown error occurred'}`);
+  }
 }
 
 const autoDetectAndRemoveWatermarksPrompt = ai.definePrompt({
@@ -52,6 +58,9 @@ const autoDetectAndRemoveWatermarksFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await autoDetectAndRemoveWatermarksPrompt(input);
-    return output!;
+    if (!output) {
+      throw new Error('The AI model did not return any output for watermark removal.');
+    }
+    return output;
   }
 );
