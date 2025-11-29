@@ -17,7 +17,7 @@ const EnhanceResolutionForWatermarkRemovalInputSchema = z.object({
   imageUri: z
     .string()
     .describe(
-      'The image to be enhanced, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.' 
+      'The image to be enhanced, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.'
     ),
 });
 export type EnhanceResolutionForWatermarkRemovalInput = z.infer<typeof EnhanceResolutionForWatermarkRemovalInputSchema>;
@@ -26,7 +26,7 @@ const EnhanceResolutionForWatermarkRemovalOutputSchema = z.object({
   enhancedImageUri: z
     .string()
     .describe(
-      'The enhanced image, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.' 
+      'The enhanced image, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.'
     ),
 });
 export type EnhanceResolutionForWatermarkRemovalOutput = z.infer<typeof EnhanceResolutionForWatermarkRemovalOutputSchema>;
@@ -44,7 +44,7 @@ const determineResolutionIncreaseTool = ai.defineTool({
     imageUri: z
       .string()
       .describe(
-        'The image to be analyzed, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.' 
+        'The image to be analyzed, as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.'
       ),
   }),
   outputSchema: z.number().describe('The resolution increase factor (e.g., 1.5 for 50% increase).'),
@@ -56,24 +56,6 @@ const determineResolutionIncreaseTool = ai.defineTool({
   return 2.0;
 });
 
-const enhanceResolutionForWatermarkRemovalPrompt = ai.definePrompt({
-  name: 'enhanceResolutionForWatermarkRemovalPrompt',
-  input: {schema: EnhanceResolutionForWatermarkRemovalInputSchema},
-  output: {schema: EnhanceResolutionForWatermarkRemovalOutputSchema},
-  tools: [determineResolutionIncreaseTool],
-  prompt: `You are an AI image enhancer. You will enhance the resolution of the given image to prepare for watermark removal.
-
-  First, use the determineResolutionIncrease tool to decide on the correct resolution increase.
-  Then, enhance the image, and return it as data URI.
-
-  Image: {{media url=imageUri}}
-  `,
-  model: 'googleai/gemini-2.5-flash-image-preview',
-  config: {
-    responseModalities: ['IMAGE'],
-  }
-});
-
 const enhanceResolutionForWatermarkRemovalFlow = ai.defineFlow(
   {
     name: 'enhanceResolutionForWatermarkRemovalFlow',
@@ -81,19 +63,10 @@ const enhanceResolutionForWatermarkRemovalFlow = ai.defineFlow(
     outputSchema: EnhanceResolutionForWatermarkRemovalOutputSchema,
   },
   async input => {
-    const resolutionIncrease = await determineResolutionIncreaseTool(input);
-
-    // Simulate image enhancement (replace with actual image processing logic).
-    // In a real application, this would use a library like sharp or jimp
-    // to resize the image according to the resolutionIncrease factor.
-    const enhancedImageUri = input.imageUri; // Placeholder: replace with actual enhanced image data URI
-
-    const {output} = await enhanceResolutionForWatermarkRemovalPrompt({
-      imageUri: enhancedImageUri,
-    });
-    
+    // Simulate image enhancement by just returning the original image.
+    // This avoids calling the rate-limited AI model.
     return {
-      enhancedImageUri: output?.enhancedImageUri!,
+      enhancedImageUri: input.imageUri,
     };
   }
 );
