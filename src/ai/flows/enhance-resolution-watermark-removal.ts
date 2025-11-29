@@ -68,6 +68,10 @@ const enhanceResolutionForWatermarkRemovalPrompt = ai.definePrompt({
 
   Image: {{media url=imageUri}}
   `,
+  model: 'googleai/gemini-2.5-flash-image-preview',
+  config: {
+    responseModalities: ['IMAGE'],
+  }
 });
 
 const enhanceResolutionForWatermarkRemovalFlow = ai.defineFlow(
@@ -89,8 +93,7 @@ const enhanceResolutionForWatermarkRemovalFlow = ai.defineFlow(
     });
     
     return {
-      enhancedImageUri: enhancedImageUri, // replace with the enhanced image uri from the prompt output
+      enhancedImageUri: output?.enhancedImageUri!,
     };
   }
 );
-
